@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CartItem, Product, ThemeType, LanguageType, FilterState, User, ShippingInfo } from '@/types';
+import { clampStockQuantity } from '@/lib/validation';
 
 interface AppState {
   // Cart
@@ -16,6 +17,7 @@ interface AppState {
   setCartOpen: (open: boolean) => void;
   applyPromoCode: (code: string) => boolean;
   setShippingInfo: (info: Partial<ShippingInfo>) => void;
+  clearShippingInfo: () => void;
   getCartTotal: () => number;
   getCartCount: () => number;
   getDiscountAmount: () => number;
@@ -42,6 +44,7 @@ interface AppState {
   user: User | null;
   isLoginOpen: boolean;
   setUser: (user: User | null) => void;
+  logout: () => void;
   setLoginOpen: (open: boolean) => void;
   toggleFavorite: (productId: string) => void;
 
@@ -84,19 +87,22 @@ export const useAppStore = create<AppState>()(
       shippingInfo: defaultShippingInfo,
 
       addToCart: (product, quantity = 1) => {
+        if (product.stock <= 0) return;
         const { cart } = get();
         const existingItem = cart.find(item => item.product.id === product.id);
 
         if (existingItem) {
+          const nextQty = clampStockQuantity(existingItem.quantity + quantity, product.stock);
           set({
             cart: cart.map(item =>
               item.product.id === product.id
-                ? { ...item, quantity: item.quantity + quantity }
+                ? { ...item, quantity: nextQty }
                 : item
             ),
           });
         } else {
-          set({ cart: [...cart, { product, quantity }] });
+          const initialQty = clampStockQuantity(quantity, product.stock);
+          set({ cart: [...cart, { product, quantity: initialQty }] });
         }
       },
 
@@ -111,7 +117,9 @@ export const useAppStore = create<AppState>()(
         }
         set({
           cart: get().cart.map(item =>
-            item.product.id === productId ? { ...item, quantity } : item
+            item.product.id === productId
+              ? { ...item, quantity: clampStockQuantity(quantity, item.product.stock) }
+              : item
           ),
         });
       },
@@ -136,6 +144,10 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
           shippingInfo: { ...state.shippingInfo, ...info },
         }));
+      },
+
+      clearShippingInfo: () => {
+        set({ shippingInfo: { ...defaultShippingInfo } });
       },
 
       getCartTotal: () => {
@@ -197,6 +209,7 @@ export const useAppStore = create<AppState>()(
       user: null,
       isLoginOpen: false,
       setUser: (user) => set({ user }),
+      logout: () => set({ user: null }),
       setLoginOpen: (open) => set({ isLoginOpen: open }),
       toggleFavorite: (productId) => {
         const { user } = get();
@@ -233,7 +246,6 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         cart: state.cart,
         language: state.language,
-        soundEnabled: state.soundEnabled,
         user: state.user,
         promoCode: state.promoCode,
         discountPercent: state.discountPercent,

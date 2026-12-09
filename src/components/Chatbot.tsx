@@ -6,6 +6,7 @@ import { MessageCircle, X, Send } from 'lucide-react';
 import { useAppStore } from '@/store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { sanitizePlainText } from '@/lib/validation';
 
 interface Message {
   id: string;
@@ -44,10 +45,10 @@ export function Chatbot() {
 
     if (isEn) {
       if (lowerMsg.includes('flavor') || lowerMsg.includes('sabor')) {
-        return 'We craft 5 artisanal flavors: Strawberry, Wild Blackberry, Tropical Mango, Passion Fruit, and Classic Natural in 200g ($7.000) and 500g ($26.000) presentations! 🍓🫐🥭💛🥛';
+        return 'We craft 5 artisanal flavors: Strawberry, Wild Blackberry (200g), Tropical Mango, Passion Fruit, and Classic Natural — available in 200g ($7.000) and 500g ($26.000)! 🍓🫐🥭💛🥛';
       }
       if (lowerMsg.includes('price') || lowerMsg.includes('size') || lowerMsg.includes('cost')) {
-        return 'Our presentations are: Small 200g ($7.000 COP) and Family 500g ($26.000 COP). Free shipping over $50.000 COP!';
+        return 'Our presentations are: Small 200g ($7.000 COP in all 5 flavors) and Family 500g ($26.000 COP in Strawberry, Mango, Passion Fruit & Natural). Free shipping over $50.000 COP!';
       }
       if (lowerMsg.includes('velmor10') || lowerMsg.includes('discount') || lowerMsg.includes('promo')) {
         return 'Use code VELMOR10 in the cart to enjoy 10% OFF your order! 🎁';
@@ -65,10 +66,10 @@ export function Chatbot() {
     }
 
     if (lowerMsg.includes('sabor') || lowerMsg.includes('variedad')) {
-      return 'Elaboramos 5 sabores artesanales: Fresa, Mora Silvestre, Mango Tropical, Maracuyá y Natural Clásico, en presentaciones de 200g ($7.000) y 500g ($26.000). 🍓🫐🥭💛🥛';
+      return 'Elaboramos 5 sabores artesanales: Fresa, Mora Silvestre (200g), Mango Tropical, Maracuyá y Natural Clásico, en presentaciones de 200g ($7.000) y 500g ($26.000). 🍓🫐🥭💛🥛';
     }
     if (lowerMsg.includes('precio') || lowerMsg.includes('tamaño') || lowerMsg.includes('cuánto') || lowerMsg.includes('cuanto')) {
-      return 'Nuestras presentaciones son: Pequeño de 200g ($7.000 COP) y Familiar de 500g ($26.000 COP). ¡Envío gratis desde $50.000 COP!';
+      return 'Nuestras presentaciones son: Pequeño de 200g ($7.000 COP en los 5 sabores) y Familiar de 500g ($26.000 COP en Fresa, Mango, Maracuyá y Natural). ¡Envío gratis desde $50.000 COP!';
     }
     if (lowerMsg.includes('velmor10') || lowerMsg.includes('descuento') || lowerMsg.includes('código') || lowerMsg.includes('codigo')) {
       return '¡Usa el código VELMOR10 en tu carrito para recibir un 10% de descuento inmediato! 🎁';
@@ -87,11 +88,12 @@ export function Chatbot() {
   };
 
   const handleSend = () => {
-    if (!inputValue.trim()) return;
+    const cleanText = sanitizePlainText(inputValue, 300);
+    if (!cleanText) return;
 
     const userMsg: Message = {
       id: Date.now().toString(),
-      text: inputValue,
+      text: cleanText,
       isBot: false,
       timestamp: new Date(),
     };
@@ -251,6 +253,7 @@ export function Chatbot() {
             {/* Input */}
             <div className="p-3 bg-white border-t border-[#004B87]/10 flex gap-2">
               <Input
+                maxLength={300}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}

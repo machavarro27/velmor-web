@@ -22,6 +22,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import {
+  sanitizeWhatsAppField,
+  isValidEmail,
+  isValidPhone,
+  buildSafeWhatsAppUrl,
+} from '@/lib/validation';
 
 const WHATSAPP_NUMBER = '573175687206';
 
@@ -41,19 +47,74 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
+    const safeName = sanitizeWhatsAppField(formData.name, 80);
+    const safeEmail = formData.email.trim();
+    const safePhone = sanitizeWhatsAppField(formData.phone, 24);
+    const safeMessage = sanitizeWhatsAppField(formData.message, 600);
+
+    if (safeName.length < 2 || !safeEmail || safeMessage.length < 5) {
       toast.error(
         isEn ? 'Please complete all required fields' : 'Por favor completa los campos requeridos',
-        { duration: 1500 }
+        { duration: 1800 }
+      );
+      return;
+    }
+
+    if (!isValidEmail(safeEmail)) {
+      toast.error(
+        isEn ? 'Please enter a valid email address' : 'Por favor ingresa un correo electrónico válido',
+        { duration: 1800 }
+      );
+      return;
+    }
+
+    if (safePhone && !isValidPhone(safePhone)) {
+      toast.error(
+        isEn ? 'Please enter a valid phone number' : 'Por favor ingresa un número de teléfono válido',
+        { duration: 1800 }
       );
       return;
     }
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 900));
+    const subjectLabels: Record<string, string> = {
+      general: t('contact.subjectGeneral'),
+      order: t('contact.subjectOrder'),
+      wholesale: t('contact.subjectWholesale'),
+    };
+    const lines = isEn
+      ? [
+          `📩 *NEW WEBSITE INQUIRY - VELMOR*`,
+          `----------------------------------`,
+          `👤 *Name:* ${safeName}`,
+          `📧 *Email:* ${safeEmail}`,
+          ...(safePhone ? [`📞 *Phone:* ${safePhone}`] : []),
+          `📌 *Subject:* ${subjectLabels[formData.subject] || formData.subject}`,
+          `----------------------------------`,
+          `💬 *Message:* ${safeMessage}`,
+        ]
+      : [
+          `📩 *NUEVA CONSULTA WEB - VELMOR*`,
+          `----------------------------------`,
+          `👤 *Nombre:* ${safeName}`,
+          `📧 *Correo:* ${safeEmail}`,
+          ...(safePhone ? [`📞 *Teléfono:* ${safePhone}`] : []),
+          `📌 *Asunto:* ${subjectLabels[formData.subject] || formData.subject}`,
+          `----------------------------------`,
+          `💬 *Mensaje:* ${safeMessage}`,
+        ];
+
+    const whatsappUrl = buildSafeWhatsAppUrl(WHATSAPP_NUMBER, lines);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
     setIsSubmitting(false);
     setIsSubmitted(true);
-    toast.success(t('contact.success'), { duration: 1500 });
+    toast.success(
+      isEn
+        ? 'Opening WhatsApp so our Dosquebradas team receives your message!'
+        : '¡Abriendo WhatsApp para que nuestro equipo reciba tu mensaje!',
+      { duration: 2200 }
+    );
     setFormData({ name: '', email: '', phone: '', subject: 'general', message: '' });
     setTimeout(() => setIsSubmitted(false), 3000);
   };
@@ -176,6 +237,7 @@ export function Contact() {
                   </Label>
                   <Input
                     id="name"
+                    maxLength={80}
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder={t('contact.namePlaceholder')}
@@ -190,6 +252,7 @@ export function Contact() {
                   <Input
                     id="email"
                     type="email"
+                    maxLength={160}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder={t('contact.emailPlaceholder')}
@@ -207,6 +270,7 @@ export function Contact() {
                   <Input
                     id="phone"
                     type="tel"
+                    maxLength={24}
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder={t('contact.phonePlaceholder')}
@@ -238,6 +302,7 @@ export function Contact() {
                 <Textarea
                   id="message"
                   rows={4}
+                  maxLength={600}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder={t('contact.messagePlaceholder')}

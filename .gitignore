@@ -3,7 +3,8 @@ node_modules/
 .pnp
 .pnp.js
 
-# Production build (optional: keep or ignore dist)
+# Production build
+dist/
 dist-ssr/
 *.local
 .env

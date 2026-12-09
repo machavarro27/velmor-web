@@ -46,6 +46,28 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { sanitizePlainText } from '@/lib/validation';
+
+const REVIEWS_STORAGE_KEY = 'velmor-product-reviews-v1';
+
+interface ProductReview {
+  id: string;
+  user: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+function loadStoredReviews(): Record<string, ProductReview[]> {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 export function Products() {
   const { t, i18n } = useTranslation();
@@ -54,10 +76,10 @@ export function Products() {
   const [addedProducts, setAddedProducts] = useState<Set<string>>(new Set());
   const [showCompareModal, setShowCompareModal] = useState(false);
 
-  // User reviews state
-  const [productReviews, setProductReviews] = useState<
-    Record<string, { id: string; user: string; rating: number; comment: string; date: string }[]>
-  >({});
+  // User reviews state (persisted locally so customer feedback survives reloads)
+  const [productReviews, setProductReviews] = useState<Record<string, ProductReview[]>>(
+    loadStoredReviews
+  );
   const [newRating, setNewRating] = useState(5);
   const [newComment, setNewComment] = useState('');
 
@@ -113,18 +135,33 @@ export function Products() {
   };
 
   const handleAddReview = (productId: string) => {
-    if (!newComment.trim()) return;
-    const review = {
+    const safeComment = sanitizePlainText(newComment, 350);
+    if (safeComment.length < 3) {
+      toast.error(
+        isEn ? 'Please write at least 3 characters for your review.' : 'Escribe al menos 3 caracteres en tu reseña.',
+        { duration: 1600 }
+      );
+      return;
+    }
+    const review: ProductReview = {
       id: Date.now().toString(),
       user: user ? user.name : isEn ? 'Verified Customer' : 'Cliente Verificado',
       rating: newRating,
-      comment: newComment,
+      comment: safeComment,
       date: new Date().toLocaleDateString(),
     };
-    setProductReviews((prev) => ({
-      ...prev,
-      [productId]: [review, ...(prev[productId] || [])],
-    }));
+    setProductReviews((prev) => {
+      const next = {
+        ...prev,
+        [productId]: [review, ...(prev[productId] || [])].slice(0, 20),
+      };
+      try {
+        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
     setNewComment('');
     setNewRating(5);
     toast.success(t('products.reviewSubmitted'), { duration: 2000 });
@@ -428,6 +465,7 @@ export function Products() {
                       src={product.image}
                       alt={localName}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300 ease-out"
                     />
                   </div>
@@ -639,6 +677,7 @@ export function Products() {
                   </p>
 
                   <Button
+                    disabled={selectedProduct.stock === 0}
                     className="w-full bg-[#B47B2B] hover:bg-[#9A6620] text-white font-bold py-5 rounded-xl"
                     onClick={() => {
                       handleAddToCart(selectedProduct);
@@ -679,6 +718,7 @@ export function Products() {
                     ))}
                   </div>
                   <Input
+                    maxLength={350}
                     placeholder={t('products.yourCommentPlaceholder')}
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}

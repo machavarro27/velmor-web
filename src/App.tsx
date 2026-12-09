@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { Toaster } from 'sonner';
 import { MotionConfig } from 'motion/react';
-import { MotionConfig as FramerMotionConfig } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { SectionDivider } from '@/components/SectionTransition';
 import { Header } from '@/sections/Header';
@@ -16,86 +17,136 @@ import { Footer } from '@/sections/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
 import { LoginModal } from '@/components/LoginModal';
 import { Chatbot } from '@/components/Chatbot';
+import { useAppStore } from '@/store';
+
+/**
+ * Lazy-loads and plays/pauses the Nordic ambient track ONLY when the user
+ * actively enables sound in the header (zero initial network overhead).
+ */
+function AmbientSoundController() {
+  const soundEnabled = useAppStore((state) => state.soundEnabled);
+  const toggleSound = useAppStore((state) => state.toggleSound);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (soundEnabled) {
+      if (!audioRef.current) {
+        const audio = new Audio('/nordic-ambient.mp3');
+        audio.loop = true;
+        audio.volume = 0.2;
+        audio.preload = 'none';
+        audioRef.current = audio;
+      }
+      audioRef.current.play().catch(() => {
+        // Browser blocked autoplay without prior gesture; keep state synced cleanly
+        toggleSound();
+      });
+    } else if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  }, [soundEnabled, toggleSound]);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  return null;
+}
 
 function App() {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+
   return (
     <MotionConfig reducedMotion="user">
-      <FramerMotionConfig reducedMotion="user">
-        <ThemeProvider>
-          <div className="min-h-screen bg-[#FAF8F5] text-[#192434] overflow-x-clip">
-            {/* Header */}
-            <Header />
+      <ThemeProvider>
+        <AmbientSoundController />
+        <div className="min-h-screen bg-[#FAF8F5] text-[#192434] overflow-x-clip">
+          {/* Accessible Skip-to-Content Link */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#004B87] focus:text-white focus:font-bold focus:shadow-lg"
+          >
+            {isEn ? 'Skip to main content' : 'Saltar al contenido principal'}
+          </a>
 
-            {/* Main Content — Ordered: 1. Hero -> 2. Products -> 3. HowToBuy -> 4. Storyboard -> 5. About -> 6. Testimonials -> 7. Newsletter -> 8. Contact */}
-            <main className="overflow-x-clip">
-              {/* 1. Inicio / Hero Principal */}
-              <Hero />
+          {/* Header */}
+          <Header />
 
-              <SectionDivider variant="cream-to-cream" />
+          {/* Main Content — Ordered: 1. Hero -> 2. Products -> 3. HowToBuy -> 4. Storyboard -> 5. About -> 6. Testimonials -> 7. Newsletter -> 8. Contact */}
+          <main id="main-content" className="overflow-x-clip">
+            {/* 1. Inicio / Hero Principal */}
+            <Hero />
 
-              {/* 2. Productos / Catálogo */}
-              <Products />
+            <SectionDivider variant="cream-to-cream" />
 
-              <SectionDivider variant="cream-to-sand" />
+            {/* 2. Productos / Catálogo */}
+            <Products />
 
-              {/* 3. Cómo comprar */}
-              <HowToBuy />
+            <SectionDivider variant="cream-to-sand" />
 
-              <SectionDivider variant="sand-to-cream" />
+            {/* 3. Cómo comprar */}
+            <HowToBuy />
 
-              {/* 4. Galería Horizontal Artesanal · Dosquebradas */}
-              <Storyboard />
+            <SectionDivider variant="sand-to-cream" />
 
-              <SectionDivider variant="cream-to-sand" />
+            {/* 4. Galería Horizontal Artesanal · Dosquebradas */}
+            <Storyboard />
 
-              {/* 5. Nosotros & "Ver nuestra historia" */}
-              <About />
+            <SectionDivider variant="cream-to-sand" />
 
-              <SectionDivider variant="sand-to-cream" />
+            {/* 5. Nosotros & "Ver nuestra historia" */}
+            <About />
 
-              {/* 6. Testimonios & Preguntas Frecuentes */}
-              <Testimonials />
+            <SectionDivider variant="sand-to-cream" />
 
-              <SectionDivider variant="cream-to-cream" />
+            {/* 6. Testimonios & Preguntas Frecuentes */}
+            <Testimonials />
 
-              {/* 7. Calculadora de Porciones & Newsletter */}
-              <Newsletter />
+            <SectionDivider variant="cream-to-cream" />
 
-              <SectionDivider variant="cream-to-white" />
+            {/* 7. Calculadora de Porciones & Newsletter */}
+            <Newsletter />
 
-              {/* 8. Contáctanos */}
-              <Contact />
+            <SectionDivider variant="cream-to-white" />
 
-              <SectionDivider variant="white-to-sky" />
-            </main>
+            {/* 8. Contáctanos */}
+            <Contact />
 
-            {/* Footer con "Síguenos en nuestras redes" */}
-            <Footer />
+            <SectionDivider variant="white-to-sky" />
+          </main>
 
-            {/* Modals & Drawers */}
-            <CartDrawer />
-            <LoginModal />
+          {/* Footer con "Síguenos en nuestras redes" */}
+          <Footer />
 
-            {/* Floating Elements */}
-            <Chatbot />
+          {/* Modals & Drawers */}
+          <CartDrawer />
+          <LoginModal />
 
-            {/* Toast Notifications - Fast 1.2s Duration */}
-            <Toaster
-              position="top-right"
-              duration={1200}
-              visibleToasts={1}
-              richColors
-              closeButton
-              toastOptions={{
-                duration: 1200,
-                style: {
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                },
-              }}
-            />
-          </div>
-        </ThemeProvider>
-      </FramerMotionConfig>
+          {/* Floating Elements */}
+          <Chatbot />
+
+          {/* Toast Notifications - Fast 1.2s Duration */}
+          <Toaster
+            position="top-right"
+            duration={1200}
+            visibleToasts={1}
+            richColors
+            closeButton
+            toastOptions={{
+              duration: 1200,
+              style: {
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+              },
+            }}
+          />
+        </div>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

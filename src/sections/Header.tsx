@@ -207,13 +207,33 @@ export function Header() {
               <Search className="w-5 h-5" />
             </Button>
 
-            {/* Sound Toggle */}
+            {/* Sound Toggle (plays/pauses lazy-loaded Nordic ambient track) */}
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleSound}
-              className="hidden sm:flex text-[#192434]/80 hover:text-[#004B87] hover:bg-[#004B87]/5"
-              aria-label="Toggle sound"
+              aria-pressed={soundEnabled}
+              className={`hidden sm:flex hover:text-[#004B87] hover:bg-[#004B87]/5 ${
+                soundEnabled ? 'text-[#004B87] bg-[#EBF4FA]' : 'text-[#192434]/80'
+              }`}
+              aria-label={
+                i18n.language?.startsWith('en')
+                  ? soundEnabled
+                    ? 'Mute Nordic ambient sound'
+                    : 'Play Nordic ambient sound'
+                  : soundEnabled
+                  ? 'Silenciar sonido ambiente nórdico'
+                  : 'Activar sonido ambiente nórdico'
+              }
+              title={
+                i18n.language?.startsWith('en')
+                  ? soundEnabled
+                    ? 'Ambient sound ON'
+                    : 'Ambient sound OFF'
+                  : soundEnabled
+                  ? 'Sonido ambiente activado'
+                  : 'Activar sonido ambiente'
+              }
             >
               {soundEnabled ? (
                 <Volume2 className="w-5 h-5 text-[#004B87]" />
@@ -370,7 +390,13 @@ export function Header() {
       </div>
 
       {/* Interactive Search Dialog */}
-      <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+      <Dialog
+        open={isSearchOpen}
+        onOpenChange={(open) => {
+          setIsSearchOpen(open);
+          if (!open) setQuickSearch('');
+        }}
+      >
         <DialogContent className="w-[92vw] sm:max-w-lg bg-white border-[#004B87]/15 rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-[#004B87] text-xl font-bold">

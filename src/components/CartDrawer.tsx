@@ -1,7 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { EASE_PREMIUM, MOTION_DURATION } from '@/lib/motion';
+import {
+  sanitizeWhatsAppField,
+  isValidPhone,
+  buildSafeWhatsAppUrl,
+} from '@/lib/validation';
 import {
   ShoppingBag,
   Plus,
@@ -55,6 +60,7 @@ export function CartDrawer() {
     applyPromoCode,
     shippingInfo,
     setShippingInfo,
+    clearShippingInfo,
     getCartTotal,
     getDiscountAmount,
     getFinalTotal,
@@ -64,8 +70,8 @@ export function CartDrawer() {
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'shipping' | 'confirm'>('cart');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
-  // Local controlled form state synced with store + sessionStorage for guaranteed reactivity
-  const [formState, setFormState] = useState({
+  // Local controlled form state initialized cleanly from persisted store
+  const [formState, setFormState] = useState(() => ({
     fullName: shippingInfo?.fullName || '',
     phone: shippingInfo?.phone || '',
     address: shippingInfo?.address || '',
@@ -75,36 +81,32 @@ export function CartDrawer() {
         ? shippingInfo.city
         : 'Dosquebradas, Risaralda',
     notes: shippingInfo?.notes || '',
-  });
-
-  useEffect(() => {
-    if (shippingInfo) {
-      setFormState((prev) => ({
-        fullName: shippingInfo.fullName ?? prev.fullName,
-        phone: shippingInfo.phone ?? prev.phone,
-        address: shippingInfo.address ?? prev.address,
-        neighborhood: shippingInfo.neighborhood ?? prev.neighborhood,
-        city:
-          shippingInfo.city && !shippingInfo.city.toLowerCase().includes('bogot')
-            ? shippingInfo.city
-            : 'Dosquebradas, Risaralda',
-        notes: shippingInfo.notes ?? prev.notes,
-      }));
-    }
-  }, [shippingInfo]);
+  }));
 
   const updateField = (field: keyof typeof formState, value: string) => {
     const updated = { ...formState, [field]: value };
     setFormState(updated);
     setShippingInfo(updated);
-    try {
-      sessionStorage.setItem('velmor-delivery-draft', JSON.stringify(updated));
-    } catch {
-      // ignore storage errors
-    }
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: false }));
     }
+  };
+
+  const handleClearShipping = () => {
+    clearShippingInfo();
+    setFormState({
+      fullName: '',
+      phone: '',
+      address: '',
+      neighborhood: '',
+      city: 'Dosquebradas, Risaralda',
+      notes: '',
+    });
+    setErrors({});
+    toast.success(
+      isEn ? 'Saved delivery data cleared' : 'Datos de entrega guardados borrados',
+      { duration: 1500 }
+    );
   };
 
   const subtotal = getCartTotal();
@@ -141,14 +143,22 @@ export function CartDrawer() {
 
   const validateShipping = (): boolean => {
     const newErrors: Record<string, boolean> = {};
-    if (!formState.fullName.trim()) newErrors.fullName = true;
-    if (!formState.address.trim()) newErrors.address = true;
-    if (!formState.city.trim()) newErrors.city = true;
-    if (!formState.phone.trim()) newErrors.phone = true;
+    if (sanitizeWhatsAppField(formState.fullName, 80).length < 2) newErrors.fullName = true;
+    if (!isValidPhone(formState.phone)) newErrors.phone = true;
+    if (sanitizeWhatsAppField(formState.address, 140).length < 4) newErrors.address = true;
+    if (sanitizeWhatsAppField(formState.neighborhood, 80).length < 2) newErrors.neighborhood = true;
+    if (sanitizeWhatsAppField(formState.city, 80).length < 2) newErrors.city = true;
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
-      toast.error(t('cart.validationError'), { duration: 2500 });
+      toast.error(
+        newErrors.phone && Object.keys(newErrors).length === 1
+          ? isEn
+            ? 'Please enter a valid phone/WhatsApp number (7-15 digits).'
+            : 'Por favor ingresa un número de teléfono o WhatsApp válido (7 a 15 dígitos).'
+          : t('cart.validationError'),
+        { duration: 2200 }
+      );
       return false;
     }
     setShippingInfo(formState);
@@ -168,13 +178,16 @@ export function CartDrawer() {
     }
   };
 
-  // Build exact WhatsApp message structure requested
+  // Build sanitized WhatsApp message structure (prevents markdown/newline spoofing)
   const buildWhatsAppMessageLines = (): string[] => {
-    const fullAddressParts = [
-      formState.address.trim(),
-      formState.neighborhood.trim(),
-      formState.city.trim(),
-    ].filter(Boolean);
+    const safeName = sanitizeWhatsAppField(formState.fullName, 80);
+    const safePhone = sanitizeWhatsAppField(formState.phone, 24);
+    const safeAddress = sanitizeWhatsAppField(formState.address, 140);
+    const safeNeighborhood = sanitizeWhatsAppField(formState.neighborhood, 80);
+    const safeCity = sanitizeWhatsAppField(formState.city, 80);
+    const safeNotes = sanitizeWhatsAppField(formState.notes, 240);
+
+    const fullAddressParts = [safeAddress, safeNeighborhood, safeCity].filter(Boolean);
     const fullAddress = fullAddressParts.join(' / ');
 
     const productLines = cart.map((item) => {
@@ -205,10 +218,10 @@ export function CartDrawer() {
       return [
         `🛒 *NEW ORDER - VELMOR* 🥛`,
         `----------------------------------`,
-        `👤 *Customer:* ${formState.fullName.trim()}`,
+        `👤 *Customer:* ${safeName}`,
         `📍 *Delivery Address:* ${fullAddress}`,
-        `📞 *Phone:* ${formState.phone.trim()}`,
-        ...(formState.notes.trim() ? [`📝 *Notes:* ${formState.notes.trim()}`] : []),
+        `📞 *Phone:* ${safePhone}`,
+        ...(safeNotes ? [`📝 *Notes:* ${safeNotes}`] : []),
         `----------------------------------`,
         `🛍️ *Products:*`,
         ...productLines,
@@ -223,10 +236,10 @@ export function CartDrawer() {
     return [
       `🛒 *NUEVO PEDIDO - VELMOR* 🥛`,
       `----------------------------------`,
-      `👤 *Cliente:* ${formState.fullName.trim()}`,
+      `👤 *Cliente:* ${safeName}`,
       `📍 *Dirección de Entrega:* ${fullAddress}`,
-      `📞 *Teléfono:* ${formState.phone.trim()}`,
-      ...(formState.notes.trim() ? [`📝 *Notas:* ${formState.notes.trim()}`] : []),
+      `📞 *Teléfono:* ${safePhone}`,
+      ...(safeNotes ? [`📝 *Notas:* ${safeNotes}`] : []),
       `----------------------------------`,
       `🛍️ *Productos:*`,
       ...productLines,
@@ -248,10 +261,7 @@ export function CartDrawer() {
       return;
     }
 
-    const encodedText = buildWhatsAppMessageLines()
-      .map((line) => encodeURIComponent(line))
-      .join('%0A');
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedText}`;
+    const whatsappUrl = buildSafeWhatsAppUrl(WHATSAPP_NUMBER, buildWhatsAppMessageLines());
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
     toast.success(
@@ -433,10 +443,12 @@ export function CartDrawer() {
                               </span>
                               <button
                                 type="button"
+                                disabled={item.quantity >= item.product.stock}
                                 onClick={() =>
                                   updateQuantity(item.product.id, item.quantity + 1)
                                 }
-                                className="p-1.5 hover:bg-[#004B87]/10 text-[#192434] transition-colors rounded-r-lg"
+                                className="p-1.5 hover:bg-[#004B87]/10 text-[#192434] transition-colors rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                                aria-label={isEn ? 'Increase quantity' : 'Aumentar cantidad'}
                               >
                                 <Plus className="w-3.5 h-3.5" />
                               </button>
@@ -604,6 +616,7 @@ export function CartDrawer() {
                           {t('cart.fullName')}
                         </Label>
                         <Input
+                          maxLength={80}
                           value={formState.fullName}
                           onChange={(e) => updateField('fullName', e.target.value)}
                           placeholder={t('cart.fullNamePlaceholder')}
@@ -621,6 +634,7 @@ export function CartDrawer() {
                           </Label>
                           <Input
                             type="tel"
+                            maxLength={24}
                             value={formState.phone}
                             onChange={(e) => updateField('phone', e.target.value)}
                             placeholder={t('cart.phonePlaceholder')}
@@ -635,6 +649,7 @@ export function CartDrawer() {
                             {t('cart.city')}
                           </Label>
                           <Input
+                            maxLength={80}
                             value={formState.city}
                             onChange={(e) => updateField('city', e.target.value)}
                             placeholder={t('cart.cityPlaceholder')}
@@ -651,6 +666,7 @@ export function CartDrawer() {
                           {t('cart.address')}
                         </Label>
                         <Input
+                          maxLength={140}
                           value={formState.address}
                           onChange={(e) => updateField('address', e.target.value)}
                           placeholder={t('cart.addressPlaceholder')}
@@ -665,10 +681,13 @@ export function CartDrawer() {
                           {t('cart.neighborhood')}
                         </Label>
                         <Input
+                          maxLength={80}
                           value={formState.neighborhood}
                           onChange={(e) => updateField('neighborhood', e.target.value)}
                           placeholder={t('cart.neighborhoodPlaceholder')}
-                          className="bg-[#FAF8F5]"
+                          className={`bg-[#FAF8F5] ${
+                            errors.neighborhood ? 'border-rose-500 ring-1 ring-rose-500' : ''
+                          }`}
                         />
                       </div>
 
@@ -678,6 +697,7 @@ export function CartDrawer() {
                           {t('cart.notes')}
                         </Label>
                         <Input
+                          maxLength={240}
                           value={formState.notes}
                           onChange={(e) => updateField('notes', e.target.value)}
                           placeholder={t('cart.notesPlaceholder')}
@@ -685,16 +705,28 @@ export function CartDrawer() {
                         />
                       </div>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleSaveShippingOnly}
-                        className="w-full border-[#004B87]/30 text-[#004B87] hover:bg-[#EBF4FA] font-semibold gap-2"
-                      >
-                        <Save className="w-4 h-4" />
-                        {t('cart.saveShipping')}
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSaveShippingOnly}
+                          className="flex-1 border-[#004B87]/30 text-[#004B87] hover:bg-[#EBF4FA] font-semibold gap-1.5"
+                        >
+                          <Save className="w-4 h-4" />
+                          {t('cart.saveShipping')}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleClearShipping}
+                          className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 text-xs px-3"
+                          title={isEn ? 'Clear saved data' : 'Borrar datos guardados'}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>

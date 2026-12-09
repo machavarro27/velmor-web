@@ -11,9 +11,13 @@ import { Mail, Send, Check, Sparkles, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { useAppStore } from '@/store';
+import { isValidEmail } from '@/lib/validation';
 
 export function Newsletter() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+  const applyPromoCode = useAppStore((state) => state.applyPromoCode);
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [peopleCount, setPeopleCount] = useState('');
@@ -21,21 +25,28 @@ export function Newsletter() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) {
-      toast.error('Email', { duration: 1300 });
+    if (!isValidEmail(email)) {
+      toast.error(
+        isEn
+          ? 'Please enter a valid email address.'
+          : 'Por favor ingresa un correo electrónico válido.',
+        { duration: 1600 }
+      );
       return;
     }
+    applyPromoCode('VELMOR10');
     setIsSubmitted(true);
-    toast.success(t('newsletter.success'), { duration: 1400 });
+    toast.success(t('newsletter.success'), { duration: 1800 });
     setEmail('');
     setTimeout(() => setIsSubmitted(false), 5000);
   };
 
   const handleCalculate = (e: React.FormEvent) => {
     e.preventDefault();
-    const num = Math.max(1, parseInt(peopleCount || '1', 10));
+    const parsed = Number.parseInt(peopleCount || '1', 10);
+    const num = Number.isFinite(parsed) ? Math.min(20, Math.max(1, parsed)) : 1;
     const grams = num * 1000;
-    const tubs = Math.ceil(grams / 1000);
+    const tubs = Math.ceil(grams / 500);
     setCalcResult(
       t('newsletter.calcResult', {
         people: num,
@@ -133,6 +144,7 @@ export function Newsletter() {
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#4E5E74]" />
                 <Input
                   type="email"
+                  maxLength={160}
                   placeholder={t('newsletter.placeholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

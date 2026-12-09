@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import {
@@ -8,6 +9,9 @@ import {
 } from '@/lib/motion';
 import { Heart, ArrowUp, MapPin, Phone, Mail, ExternalLink, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAppStore } from '@/store';
+import { LegalModal, type LegalModalType } from '@/components/LegalModal';
+import type { FilterState } from '@/types';
 
 /**
  * URLs oficiales de las redes sociales de Yogur Velmor.
@@ -60,9 +64,21 @@ function InstagramIcon({ className = 'w-5 h-5' }: { className?: string }) {
 export function Footer() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
+  const setFlavorFilter = useAppStore((state) => state.setFlavorFilter);
+  const setSizeFilter = useAppStore((state) => state.setSizeFilter);
+  const [legalModal, setLegalModal] = useState<LegalModalType>(null);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFlavorClick = (flavor: FilterState['flavor']) => {
+    setSizeFilter('all');
+    setFlavorFilter(flavor);
+    const el = document.querySelector('#products');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const socialPlatforms = [
@@ -118,12 +134,12 @@ export function Footer() {
     { href: '#contact', label: t('nav.contact') },
   ];
 
-  const productLinks = [
-    { href: '#products', label: `Skyr ${t('flavors.fresa')}` },
-    { href: '#products', label: `Skyr ${t('flavors.mango')}` },
-    { href: '#products', label: `Skyr ${t('flavors.maracuya')}` },
-    { href: '#products', label: `Skyr ${t('flavors.mora')}` },
-    { href: '#products', label: `Skyr ${t('flavors.natural')}` },
+  const productLinks: Array<{ flavor: FilterState['flavor']; label: string }> = [
+    { flavor: 'fresa', label: `Skyr ${t('flavors.fresa')}` },
+    { flavor: 'mango', label: `Skyr ${t('flavors.mango')}` },
+    { flavor: 'maracuya', label: `Skyr ${t('flavors.maracuya')}` },
+    { flavor: 'mora', label: `Skyr ${t('flavors.mora')}` },
+    { flavor: 'natural', label: `Skyr ${t('flavors.natural')}` },
   ];
 
   return (
@@ -283,14 +299,15 @@ export function Footer() {
               {t('footer.products')}
             </h4>
             <ul className="space-y-2.5">
-              {productLinks.map((link, index) => (
-                <li key={index}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-[#4E5E74] hover:text-[#004B87] font-medium transition-colors"
+              {productLinks.map((link) => (
+                <li key={link.flavor}>
+                  <button
+                    type="button"
+                    onClick={() => handleFlavorClick(link.flavor)}
+                    className="text-sm text-[#4E5E74] hover:text-[#004B87] font-medium transition-colors text-left"
                   >
                     {link.label}
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -332,15 +349,26 @@ export function Footer() {
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" />
           </p>
           <div className="flex items-center gap-5 flex-wrap justify-center">
-            <a href="#privacy" className="hover:text-[#004B87] transition-colors">
+            <button
+              type="button"
+              onClick={() => setLegalModal('privacy')}
+              className="hover:text-[#004B87] transition-colors cursor-pointer"
+            >
               {t('footer.privacy')}
-            </a>
-            <a href="#terms" className="hover:text-[#004B87] transition-colors">
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModal('terms')}
+              className="hover:text-[#004B87] transition-colors cursor-pointer"
+            >
               {t('footer.terms')}
-            </a>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Bilingual Privacy Policy & Terms Modal */}
+      <LegalModal openType={legalModal} onClose={() => setLegalModal(null)} />
     </footer>
   );
 }
