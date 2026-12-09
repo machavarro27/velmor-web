@@ -1,6 +1,13 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+  getStaggerDelay,
+} from '@/lib/motion';
 import {
   Play,
   Leaf,
@@ -49,7 +56,6 @@ export function About() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
   const inlineVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const modalVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
@@ -63,15 +69,6 @@ export function About() {
       }
     });
   };
-
-  // Layered scroll parallax for smooth section transitions
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const bgOrbY = useTransform(scrollYProgress, [0, 1], ['-10%', '14%']);
-  const imageCardY = useTransform(scrollYProgress, [0, 1], [28, -28]);
-  const storyCardY = useTransform(scrollYProgress, [0, 1], [44, -18]);
 
   const values = [
     {
@@ -107,17 +104,14 @@ export function About() {
   return (
     <section
       id="about"
-      ref={sectionRef}
       className="relative py-16 sm:py-20 lg:py-28 bg-gradient-to-b from-white via-[#EFECE6]/75 to-[#FAF8F5] overflow-hidden"
     >
-      {/* Subtle Parallax Background Accents */}
-      <motion.div
-        style={{ y: bgOrbY }}
+      {/* Subtle Static Ambient Accents */}
+      <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#33A6D8]/10 blur-3xl"
       />
-      <motion.div
-        style={{ y: bgOrbY }}
+      <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-10 -left-24 w-80 h-80 rounded-full bg-[#2CA64E]/10 blur-3xl"
       />
@@ -125,10 +119,10 @@ export function About() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="text-center mb-10 sm:mb-14 lg:mb-16"
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EBF4FA] text-[#004B87] text-xs sm:text-sm font-bold mb-4 border border-[#004B87]/15">
@@ -143,15 +137,14 @@ export function About() {
           </p>
         </motion.div>
 
-        {/* Main Content Grid - Layered Parallax across Mobile, Tablet (md), and Desktop (lg) */}
+        {/* Main Content Grid - Clean Balanced Layout across Mobile, Tablet (md), and Desktop (lg) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center mb-12 sm:mb-16">
           {/* Left: Visual Showcase Card */}
           <motion.div
-            style={{ y: imageCardY }}
-            initial={{ opacity: 0, y: 32 }}
+            initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
             className="lg:col-span-6 w-full min-w-0"
           >
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl group border-4 border-white bg-[#EBF4FA] aspect-[16/11] sm:aspect-[16/10]">
@@ -161,7 +154,7 @@ export function About() {
                 onError={(e) => {
                   e.currentTarget.src = '/images/mascota-vikingo-epico.jpg';
                 }}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#192434]/65 via-[#192434]/20 to-transparent" />
 
@@ -170,7 +163,7 @@ export function About() {
                 <Button
                   size="lg"
                   onClick={() => setIsVideoOpen(true)}
-                  className="bg-[#B47B2B] hover:bg-[#9A6620] text-white font-bold rounded-full px-6 py-5 sm:px-7 sm:py-6 shadow-xl gap-2.5 text-sm sm:text-base transition-transform group-hover:scale-105"
+                  className="bg-[#B47B2B] hover:bg-[#9A6620] text-white font-bold rounded-full px-6 py-5 sm:px-7 sm:py-6 shadow-xl gap-2.5 text-sm sm:text-base transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                 >
                   <Play className="w-5 h-5 fill-current shrink-0" />
                   <span>{t('about.watchVideo')}</span>
@@ -200,11 +193,10 @@ export function About() {
 
           {/* Right: Story Text & Responsive Metrics Grid */}
           <motion.div
-            style={{ y: storyCardY }}
-            initial={{ opacity: 0, y: 36 }}
+            initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: MOTION_DURATION.reveal, delay: 0.06, ease: EASE_PREMIUM }}
             className="lg:col-span-6 w-full min-w-0 space-y-5 bg-white/90 backdrop-blur-sm p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-[#004B87]/10 shadow-sm"
           >
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004B87]">
@@ -255,10 +247,10 @@ export function About() {
 
         {/* "Ver nuestra historia" — 3-Column Responsive Video Grid (3 columns on desktop, 1 column on mobile) */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="mb-14 sm:mb-20"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -314,12 +306,15 @@ export function About() {
             return (
               <motion.div
                 key={value.title}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.18 }}
-                transition={{ delay: index * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -7 }}
-                className="group relative p-6 sm:p-7 rounded-3xl bg-white/88 hover:bg-white/98 backdrop-blur-md border border-[#004B87]/12 hover:border-[#B47B2B]/45 shadow-[0_12px_30px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_22px_44px_-12px_rgba(180,123,43,0.2)] transition-all duration-300 flex flex-col overflow-hidden"
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  delay: getStaggerDelay(index, 3, 0.045),
+                  duration: MOTION_DURATION.reveal,
+                  ease: EASE_PREMIUM,
+                }}
+                className="velmor-card-hover group relative p-6 sm:p-7 rounded-3xl bg-white/88 hover:bg-white/98 backdrop-blur-md border border-[#004B87]/12 hover:border-[#B47B2B]/45 shadow-[0_12px_30px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_20px_40px_-14px_rgba(180,123,43,0.18)] flex flex-col overflow-hidden"
               >
                 <div
                   aria-hidden="true"
@@ -350,12 +345,11 @@ export function About() {
 
         {/* Quality Certifications Banner (Vector Medallion + Frosted Glass) */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ y: -3 }}
-          className="group relative bg-gradient-to-br from-white/95 via-[#FAF8F5]/95 to-[#F3E9D8]/50 backdrop-blur-md rounded-3xl p-7 sm:p-9 border border-[#B47B2B]/25 hover:border-[#B47B2B]/50 text-center shadow-[0_14px_36px_-12px_rgba(180,123,43,0.14)] transition-all duration-300 overflow-hidden"
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
+          className="velmor-card-hover group relative bg-gradient-to-br from-white/95 via-[#FAF8F5]/95 to-[#F3E9D8]/50 backdrop-blur-md rounded-3xl p-7 sm:p-9 border border-[#B47B2B]/25 hover:border-[#B47B2B]/50 text-center shadow-[0_14px_36px_-12px_rgba(180,123,43,0.14)] overflow-hidden"
         >
           <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#B47B2B]/15 to-[#004B87]/10 border border-[#B47B2B]/35 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
             <ShieldCheck className="w-7 h-7 text-[#B47B2B]" />

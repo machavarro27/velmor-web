@@ -1,6 +1,12 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+} from '@/lib/motion';
 import {
   MapPin,
   Clock,
@@ -24,14 +30,6 @@ export function Contact() {
   const isEn = i18n.language?.startsWith('en');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const leftColumnY = useTransform(scrollYProgress, [0, 1], [24, -18]);
-  const rightColumnY = useTransform(scrollYProgress, [0, 1], [38, -24]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -72,16 +70,15 @@ export function Contact() {
   return (
     <section
       id="contact"
-      ref={sectionRef}
       className="relative py-20 lg:py-28 bg-gradient-to-b from-[#FAF8F5] to-white overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="text-center mb-14"
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#192434] mb-3 font-serif-display">
@@ -95,11 +92,10 @@ export function Contact() {
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           {/* Left: WhatsApp Direct Care & Info Cards */}
           <motion.div
-            style={{ y: leftColumnY }}
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
             className="lg:col-span-5 space-y-5"
           >
             {/* Instant WhatsApp Care Card */}
@@ -163,11 +159,10 @@ export function Contact() {
 
           {/* Right: Contact Form */}
           <motion.div
-            style={{ y: rightColumnY }}
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: MOTION_DURATION.reveal, delay: 0.05, ease: EASE_PREMIUM }}
             className="lg:col-span-7"
           >
             <form

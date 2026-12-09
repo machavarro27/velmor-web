@@ -73,31 +73,22 @@
   background: hsl(var(--primary) / 0.6);
 }
 
-/* Animations */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+/* Premium subtle transitions & tactile feel across desktop, tablet, and mobile */
+:root {
+  --ease-premium: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.2);
+/* Smooth hover elevation only on devices that actually support hover (prevents sticky hover jumps on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .velmor-card-hover {
+    transition: transform 220ms var(--ease-premium),
+      box-shadow 220ms var(--ease-premium),
+      border-color 220ms var(--ease-premium),
+      background-color 220ms var(--ease-premium);
   }
-  50% {
-    box-shadow: 0 0 40px hsl(var(--primary) / 0.45);
+  .velmor-card-hover:hover {
+    transform: translateY(-3px);
   }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
 }
 
 /* Glass morphism effect */

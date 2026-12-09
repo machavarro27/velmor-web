@@ -1,6 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+  getStaggerDelay,
+} from '@/lib/motion';
 import {
   Star,
   Quote,
@@ -49,16 +56,6 @@ export function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [faqBgIndex, setFaqBgIndex] = useState(0);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [24, -22]);
-  const faqParallaxY = useTransform(scrollYProgress, [0, 1], [24, -14]);
-  const faqBgY = useTransform(scrollYProgress, [0, 1], ['-6%', '8%']);
-  const faqBgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.1]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -93,16 +90,15 @@ export function Testimonials() {
   return (
     <section
       id="testimonials"
-      ref={sectionRef}
       className="relative py-20 lg:py-28 bg-[#FAF8F5] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="text-center mb-14"
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#192434] mb-3 font-serif-display">
@@ -115,11 +111,10 @@ export function Testimonials() {
 
         {/* Main Testimonial Carousel */}
         <motion.div
-          style={{ y: cardParallaxY }}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="relative max-w-3xl mx-auto mb-16"
         >
           <div className="relative min-h-[280px] flex items-center">
@@ -127,10 +122,10 @@ export function Testimonials() {
               <motion.div
                 key={`${currentIndex}-${i18n.language}`}
                 custom={direction}
-                initial={{ opacity: 0, x: direction > 0 ? 50 : -50 }}
+                initial={{ opacity: 0, x: direction > 0 ? 14 : -14 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: direction < 0 ? 50 : -50 }}
-                transition={{ duration: 0.35 }}
+                exit={{ opacity: 0, x: direction < 0 ? 14 : -14 }}
+                transition={{ duration: 0.24, ease: EASE_PREMIUM }}
                 className="w-full"
               >
                 <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-md border border-[#004B87]/12 relative">
@@ -256,16 +251,15 @@ export function Testimonials() {
             return (
               <motion.div
                 key={stat.label}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={VIEWPORT_ONCE}
                 transition={{
-                  delay: idx * 0.1,
-                  duration: 0.6,
-                  ease: [0.22, 1, 0.36, 1],
+                  delay: getStaggerDelay(idx, 2, 0.05),
+                  duration: MOTION_DURATION.reveal,
+                  ease: EASE_PREMIUM,
                 }}
-                whileHover={{ y: -6 }}
-                className={`group p-6 rounded-3xl bg-white/90 hover:bg-white backdrop-blur-md border border-[#004B87]/12 ${stat.borderHover} shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_20px_40px_-12px_rgba(180,123,43,0.18)] transition-all duration-300 flex items-center gap-4 text-left`}
+                className={`velmor-card-hover group p-6 rounded-3xl bg-white/90 hover:bg-white backdrop-blur-md border border-[#004B87]/12 ${stat.borderHover} shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(180,123,43,0.16)] flex items-center gap-4 text-left`}
               >
                 <div
                   className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 shadow-sm ${stat.iconBg}`}
@@ -288,16 +282,14 @@ export function Testimonials() {
 
         {/* FAQ Section with Automatic Panoramic Slideshow of Dosquebradas / Eje Cafetero */}
         <motion.div
-          style={{ y: faqParallaxY }}
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="relative rounded-[32px] overflow-hidden border-2 border-white/80 shadow-[0_24px_60px_-15px_rgba(15,35,60,0.28)] px-5 py-12 sm:px-10 sm:py-16 lg:px-16 lg:py-20"
         >
-          {/* Automatic Panoramic Slideshow Background with Smooth Crossfade & Subtle Ken Burns Zoom */}
-          <motion.div
-            style={{ y: faqBgY, scale: faqBgScale }}
+          {/* Automatic Panoramic Slideshow Background with Calm Crossfade */}
+          <div
             aria-hidden="true"
             className="absolute inset-0 w-full h-full pointer-events-none bg-[#0F233C]"
           >
@@ -309,19 +301,13 @@ export function Testimonials() {
                   src={bg.src}
                   alt={isEn ? bg.labelEn : bg.labelEs}
                   initial={false}
-                  animate={{
-                    opacity: isActive ? 1 : 0,
-                    scale: isActive ? 1.04 : 1.0,
-                  }}
-                  transition={{
-                    opacity: { duration: 1.25, ease: 'easeInOut' },
-                    scale: { duration: 4.8, ease: 'easeOut' },
-                  }}
+                  animate={{ opacity: isActive ? 1 : 0 }}
+                  transition={{ opacity: { duration: 0.9, ease: 'easeInOut' } }}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
               );
             })}
-          </motion.div>
+          </div>
 
           {/* Calibrated Atmospheric Gradient Overlay (Keeps Mountains, Viaduct & Birds Visible + High Contrast) */}
           <div

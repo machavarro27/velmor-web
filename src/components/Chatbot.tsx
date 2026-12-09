@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
+import { EASE_PREMIUM, MOTION_DURATION } from '@/lib/motion';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { useAppStore } from '@/store';
 import { Button } from '@/components/ui/button';
@@ -139,15 +140,15 @@ export function Chatbot() {
     <>
       {/* Floating Chat Button */}
       <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 0.8, type: 'spring' }}
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: MOTION_DURATION.fast, delay: 0.15, ease: EASE_PREMIUM }}
         className="fixed bottom-6 right-6 z-40"
       >
         <Button
           size="lg"
           onClick={() => setChatOpen(!isChatOpen)}
-          className={`rounded-full w-14 h-14 shadow-xl transition-all p-0 ${
+          className={`rounded-full w-14 h-14 shadow-xl transition-colors duration-200 p-0 active:scale-[0.96] ${
             isChatOpen
               ? 'bg-rose-600 hover:bg-rose-700 text-white'
               : 'bg-[#004B87] hover:bg-[#003865] text-white'
@@ -158,18 +159,20 @@ export function Chatbot() {
             {isChatOpen ? (
               <motion.div
                 key="close"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.85, opacity: 0 }}
+                transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
               >
                 <X className="w-6 h-6" />
               </motion.div>
             ) : (
               <motion.div
                 key="open"
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.85, opacity: 0 }}
+                transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
               >
                 <MessageCircle className="w-6 h-6" />
               </motion.div>
@@ -182,10 +185,10 @@ export function Chatbot() {
       <AnimatePresence>
         {isChatOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 10, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: EASE_PREMIUM }}
             className="fixed bottom-24 right-6 z-40 w-[350px] sm:w-[390px] bg-white rounded-3xl shadow-2xl border border-[#004B87]/15 overflow-hidden"
           >
             {/* Header */}
@@ -208,8 +211,9 @@ export function Chatbot() {
               {messages.map((message) => (
                 <motion.div
                   key={message.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
                   className={`flex gap-2 ${message.isBot ? '' : 'flex-row-reverse'}`}
                 >
                   <div

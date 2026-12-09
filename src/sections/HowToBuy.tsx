@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+  getStaggerDelay,
+} from '@/lib/motion';
 import {
   ArrowRight,
   Sparkles,
@@ -126,10 +133,10 @@ export function HowToBuy() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="text-center mb-12 sm:mb-14"
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#B47B2B]/30 text-[#8C5A16] text-xs font-extrabold uppercase tracking-[0.18em] mb-3.5 shadow-sm">
@@ -159,17 +166,16 @@ export function HowToBuy() {
               return (
                 <motion.div
                   key={step.num}
-                  initial={{ opacity: 0, y: 26 }}
+                  initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, amount: 0.18 }}
+                  viewport={VIEWPORT_ONCE}
                   transition={{
-                    delay: index * 0.11,
-                    duration: 0.62,
-                    ease: [0.22, 1, 0.36, 1],
+                    delay: getStaggerDelay(index, 3, 0.05),
+                    duration: MOTION_DURATION.reveal,
+                    ease: EASE_PREMIUM,
                   }}
-                  whileHover={{ y: -8 }}
                   onClick={() => scrollToSection('#products')}
-                  className={`group relative cursor-pointer rounded-3xl bg-white/85 hover:bg-white/95 backdrop-blur-md p-6 sm:p-7 text-center border border-[#004B87]/12 ${step.ringColor} shadow-[0_12px_32px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_24px_48px_-12px_rgba(180,123,43,0.22)] transition-[background-color,border-color,box-shadow] duration-300 flex flex-col justify-between overflow-hidden`}
+                  className={`velmor-card-hover group relative cursor-pointer rounded-3xl bg-white/88 hover:bg-white/98 backdrop-blur-md p-6 sm:p-7 text-center border border-[#004B87]/12 ${step.ringColor} shadow-[0_12px_32px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_20px_40px_-14px_rgba(180,123,43,0.18)] flex flex-col justify-between overflow-hidden`}
                 >
                   {/* Subtle Top Radial Glow Revealed on Hover */}
                   <div
@@ -222,16 +228,15 @@ export function HowToBuy() {
             return (
               <motion.div
                 key={item.label}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={VIEWPORT_ONCE}
                 transition={{
-                  delay: 0.1 + idx * 0.12,
-                  duration: 0.6,
-                  ease: [0.22, 1, 0.36, 1],
+                  delay: getStaggerDelay(idx, 2, 0.05),
+                  duration: MOTION_DURATION.reveal,
+                  ease: EASE_PREMIUM,
                 }}
-                whileHover={{ y: -5 }}
-                className={`group relative rounded-2xl bg-white/85 hover:bg-white/95 backdrop-blur-md p-5 sm:p-6 border border-[#004B87]/12 ${item.borderHover} shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_18px_38px_-12px_rgba(0,75,135,0.16)] transition-all duration-300 flex items-start gap-4 text-left`}
+                className={`velmor-card-hover group relative rounded-2xl bg-white/88 hover:bg-white/98 backdrop-blur-md p-5 sm:p-6 border border-[#004B87]/12 ${item.borderHover} shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_16px_34px_-12px_rgba(0,75,135,0.14)] flex items-start gap-4 text-left`}
               >
                 <div
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 shadow-sm ${item.iconBg}`}

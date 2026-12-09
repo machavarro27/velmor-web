@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
+import { EASE_PREMIUM, MOTION_DURATION, REVEAL_OFFSET_Y, VIEWPORT_ONCE } from '@/lib/motion';
 import {
   Sparkles,
   ArrowRight,
@@ -178,7 +179,13 @@ export function Storyboard() {
       />
 
       {/* Section Header + Chapter Tabs + Visible Left/Right Arrow Controls */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10">
+      <motion.div
+        initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10"
+      >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#004B87]/15 shadow-sm text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-[#004B87] mb-3.5">
@@ -234,7 +241,7 @@ export function Storyboard() {
                 key={slide.id}
                 type="button"
                 onClick={() => scrollToSlide(idx)}
-                className={`px-4 py-2.5 rounded-2xl text-left transition-all duration-200 active:scale-[0.98] border ${
+                className={`px-4 py-2.5 rounded-2xl text-left transition-[background-color,color,border-color,box-shadow] duration-150 active:scale-[0.98] border ${
                   isActive
                     ? 'bg-[#004B87] text-white border-[#004B87] shadow-md'
                     : 'bg-white/85 hover:bg-white text-[#4E5E74] hover:text-[#004B87] border-[#004B87]/12 shadow-sm'
@@ -254,7 +261,7 @@ export function Storyboard() {
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
       {/* Horizontal Interactive Gallery Track (Swipeable, Peek of Next Slide, Never Blocks Vertical Scroll) */}
       <div className="relative z-10 max-w-[1440px] mx-auto">
@@ -285,7 +292,7 @@ export function Storyboard() {
           {slides.map((slide, idx) => {
             const isActive = activeIndex === idx;
             return (
-              <motion.div
+              <div
                 key={slide.id}
                 ref={(el) => {
                   cardRefs.current[idx] = el;
@@ -293,15 +300,10 @@ export function Storyboard() {
                 onClick={() => {
                   if (!isActive) scrollToSlide(idx);
                 }}
-                animate={{
-                  scale: isActive ? 1 : 0.96,
-                  opacity: isActive ? 1 : 0.72,
-                }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className={`relative shrink-0 w-[88%] sm:w-[84%] lg:w-[80%] xl:w-[1040px] snap-center rounded-[28px] sm:rounded-[32px] overflow-hidden border-2 transition-shadow duration-300 bg-white ${
+                className={`relative shrink-0 w-[88%] sm:w-[84%] lg:w-[80%] xl:w-[1040px] snap-center rounded-[28px] sm:rounded-[32px] overflow-hidden border-2 transition-[transform,opacity,box-shadow,border-color] duration-300 ease-out bg-white ${
                   isActive
-                    ? 'border-[#004B87]/25 shadow-[0_24px_55px_-15px_rgba(0,75,135,0.22)]'
-                    : 'border-[#004B87]/10 shadow-md cursor-pointer hover:opacity-90'
+                    ? 'scale-100 opacity-100 border-[#004B87]/25 shadow-[0_20px_48px_-16px_rgba(0,75,135,0.2)]'
+                    : 'scale-[0.985] opacity-80 border-[#004B87]/10 shadow-md cursor-pointer hover:opacity-95'
                 }`}
               >
                 <div className="relative min-h-[430px] sm:min-h-[470px] lg:min-h-[510px] w-full flex flex-col justify-between p-6 sm:p-9 lg:p-12 overflow-hidden">
@@ -414,7 +416,7 @@ export function Storyboard() {
                     </button>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

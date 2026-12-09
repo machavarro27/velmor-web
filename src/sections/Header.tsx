@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { EASE_PREMIUM, MOTION_DURATION } from '@/lib/motion';
 import {
   ShoppingCart,
   User,
@@ -104,75 +105,69 @@ export function Header() {
     }).format(price);
 
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ease-out ${
         isScrolled
           ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-[#004B87]/10'
           : 'bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-[#004B87]/5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-16 lg:h-20">
           {/* Brand Logo */}
-          <motion.a
+          <a
             href="#home"
             onClick={(e) => {
               e.preventDefault();
               scrollToSection('#home');
             }}
-            className="flex items-center gap-3 group shrink-0"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-2 sm:gap-3 group shrink-0 transition-transform duration-150 ease-out active:scale-[0.98]"
           >
-            <div className="relative w-11 h-11 lg:w-12 lg:h-12 rounded-xl overflow-hidden bg-gradient-to-br from-[#EBF4FA] to-[#D6E9F8] border border-[#004B87]/20 shadow-sm flex items-center justify-center p-1">
+            <div className="relative w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-xl overflow-hidden bg-gradient-to-br from-[#EBF4FA] to-[#D6E9F8] border border-[#004B87]/20 shadow-sm flex items-center justify-center p-1">
               <img
                 src="/images/mascota.png"
                 alt="Velmor Logo"
                 onError={(e) => {
                   e.currentTarget.src = '/images/logo-velmor.jpeg';
                 }}
-                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                className="w-full h-full object-contain transition-transform duration-200 ease-out group-hover:scale-105"
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl lg:text-2xl font-bold tracking-tight text-[#004B87] font-serif-display leading-none">
+              <span className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#004B87] font-serif-display leading-none">
                 VELMOR
               </span>
-              <span className="text-[11px] text-[#4E5E74] font-medium tracking-wide mt-0.5">
+              <span className="hidden sm:block text-[11px] text-[#4E5E74] font-medium tracking-wide mt-0.5">
                 {i18n.language?.startsWith('en')
                   ? 'Nordic Artisanal Yogurt'
                   : 'Yogur artesanal nórdico'}
               </span>
             </div>
-          </motion.a>
+          </a>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => (
-              <motion.a
+              <a
                 key={item.href}
                 href={item.href}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSection(item.href);
                 }}
-                className="px-4 py-2 text-sm font-semibold text-[#192434]/80 hover:text-[#004B87] rounded-lg hover:bg-[#004B87]/5 transition-colors relative group"
-                whileHover={{ y: -1 }}
+                className="px-4 py-2 text-sm font-semibold text-[#192434]/80 hover:text-[#004B87] rounded-lg hover:bg-[#004B87]/5 transition-colors duration-150 relative group"
               >
                 {item.label}
-                <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#004B87] scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-full" />
-              </motion.a>
+                <span className="absolute bottom-1 left-4 right-4 h-0.5 bg-[#004B87] scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out origin-left rounded-full" />
+              </a>
             ))}
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Bilingual Selector Pill (ES / EN) */}
             <div
-              className="flex items-center bg-[#EBF4FA] p-1 rounded-full border border-[#004B87]/15"
+              className="flex items-center bg-[#EBF4FA] p-0.5 sm:p-1 rounded-full border border-[#004B87]/15"
               role="group"
               aria-label="Selector de idioma / Language selector"
             >
@@ -180,7 +175,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => handleLanguageSwitch('es')}
-                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-150 ${
                   language === 'es'
                     ? 'bg-[#004B87] text-white shadow-sm'
                     : 'text-[#004B87]/75 hover:text-[#004B87]'
@@ -191,7 +186,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => handleLanguageSwitch('en')}
-                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-150 ${
                   language === 'en'
                     ? 'bg-[#004B87] text-white shadow-sm'
                     : 'text-[#004B87]/75 hover:text-[#004B87]'
@@ -238,9 +233,11 @@ export function Header() {
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
                 <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-[#004B87] text-white text-xs font-bold rounded-full flex items-center justify-center shadow-sm"
+                  key={cartCount}
+                  initial={{ scale: 0.85, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-[#004B87] text-white text-xs font-bold rounded-full flex items-center justify-center shadow-sm tabular-nums"
                 >
                   {cartCount}
                 </motion.span>
@@ -451,6 +448,6 @@ export function Header() {
           </div>
         </DialogContent>
       </Dialog>
-    </motion.header>
+    </header>
   );
 }

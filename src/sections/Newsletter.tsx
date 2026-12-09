@@ -1,6 +1,12 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+} from '@/lib/motion';
 import { Mail, Send, Check, Sparkles, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,14 +18,6 @@ export function Newsletter() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [peopleCount, setPeopleCount] = useState('');
   const [calcResult, setCalcResult] = useState<string | null>(null);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const calcCardY = useTransform(scrollYProgress, [0, 1], [24, -18]);
-  const bannerCardY = useTransform(scrollYProgress, [0, 1], [34, -22]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,17 +47,15 @@ export function Newsletter() {
 
   return (
     <section
-      ref={sectionRef}
       className="relative py-16 lg:py-24 bg-[#FAF8F5] border-t border-[#004B87]/10 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Portion Calculator Box (Warm Cream Card) */}
         <motion.div
-          style={{ y: calcCardY }}
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.18 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-[#B47B2B]/25 shadow-sm"
         >
           <div className="flex items-center gap-2.5 text-[#B47B2B] font-bold text-sm mb-2">
@@ -110,11 +106,10 @@ export function Newsletter() {
 
         {/* Luminous Nordic Sky Newsletter Banner */}
         <motion.div
-          style={{ y: bannerCardY }}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.18 }}
-          transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, delay: 0.05, ease: EASE_PREMIUM }}
           className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#EBF4FA] via-[#D6E9F8] to-[#E2F2EA] border border-[#004B87]/15 p-8 sm:p-12 lg:p-16 shadow-md"
         >
           <div className="relative z-10 max-w-2xl mx-auto text-center">

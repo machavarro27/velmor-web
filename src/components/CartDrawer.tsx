@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
+import { EASE_PREMIUM, MOTION_DURATION } from '@/lib/motion';
 import {
   ShoppingBag,
   Plus,
@@ -331,8 +332,9 @@ export function CartDrawer() {
         {cart.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
             <motion.div
-              initial={{ scale: 0.85, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: EASE_PREMIUM }}
               className="w-28 h-28 rounded-full bg-[#EBF4FA] flex items-center justify-center mb-5 border border-[#004B87]/15"
             >
               <img
@@ -374,6 +376,7 @@ export function CartDrawer() {
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.min(100, (subtotal / 50000) * 100)}%` }}
+                        transition={{ duration: MOTION_DURATION.normal, ease: EASE_PREMIUM }}
                         className="h-full bg-[#2CA64E] rounded-full"
                       />
                     </div>
@@ -384,10 +387,11 @@ export function CartDrawer() {
                     {cart.map((item) => (
                       <motion.div
                         key={item.product.id}
-                        layout
-                        initial={{ opacity: 0, y: 10 }}
+                        layout="position"
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, x: -60 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: MOTION_DURATION.fast, ease: EASE_PREMIUM }}
                         className="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#004B87]/10 shadow-sm"
                       >
                         <img

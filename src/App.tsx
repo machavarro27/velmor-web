@@ -1,6 +1,8 @@
 import { Toaster } from 'sonner';
+import { MotionConfig } from 'motion/react';
+import { MotionConfig as FramerMotionConfig } from 'framer-motion';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { SectionDivider, SectionReveal } from '@/components/SectionTransition';
+import { SectionDivider } from '@/components/SectionTransition';
 import { Header } from '@/sections/Header';
 import { Hero } from '@/sections/Hero';
 import { Products } from '@/sections/Products';
@@ -17,96 +19,84 @@ import { Chatbot } from '@/components/Chatbot';
 
 function App() {
   return (
-    <ThemeProvider>
-      <div className="min-h-screen bg-[#FAF8F5] text-[#192434] overflow-x-clip">
-        {/* Header */}
-        <Header />
+    <MotionConfig reducedMotion="user">
+      <FramerMotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <div className="min-h-screen bg-[#FAF8F5] text-[#192434] overflow-x-clip">
+            {/* Header */}
+            <Header />
 
-        {/* Main Content — Ordered: 1. Hero -> 2. Products -> 3. HowToBuy -> 4. Storyboard -> 5. About -> 6. Testimonials -> 7. Newsletter -> 8. Contact */}
-        <main className="overflow-x-clip">
-          {/* 1. Inicio / Hero Principal */}
-          <Hero />
+            {/* Main Content — Ordered: 1. Hero -> 2. Products -> 3. HowToBuy -> 4. Storyboard -> 5. About -> 6. Testimonials -> 7. Newsletter -> 8. Contact */}
+            <main className="overflow-x-clip">
+              {/* 1. Inicio / Hero Principal */}
+              <Hero />
 
-          <SectionDivider variant="cream-to-cream" />
+              <SectionDivider variant="cream-to-cream" />
 
-          {/* 2. Productos / Catálogo */}
-          <SectionReveal yOffset={24}>
-            <Products />
-          </SectionReveal>
+              {/* 2. Productos / Catálogo */}
+              <Products />
 
-          <SectionDivider variant="cream-to-sand" />
+              <SectionDivider variant="cream-to-sand" />
 
-          {/* 3. Cómo comprar (Reubicado inmediatamente después de Productos) */}
-          <SectionReveal yOffset={24}>
-            <HowToBuy />
-          </SectionReveal>
+              {/* 3. Cómo comprar */}
+              <HowToBuy />
 
-          <SectionDivider variant="sand-to-cream" />
+              <SectionDivider variant="sand-to-cream" />
 
-          {/* 4. Galería Horizontal Artesanal · Dosquebradas (Sin bloqueo de scroll vertical) */}
-          <SectionReveal yOffset={24}>
-            <Storyboard />
-          </SectionReveal>
+              {/* 4. Galería Horizontal Artesanal · Dosquebradas */}
+              <Storyboard />
 
-          <SectionDivider variant="cream-to-sand" />
+              <SectionDivider variant="cream-to-sand" />
 
-          {/* 5. Nosotros & "Ver nuestra historia" */}
-          <SectionReveal yOffset={24}>
-            <About />
-          </SectionReveal>
+              {/* 5. Nosotros & "Ver nuestra historia" */}
+              <About />
 
-          <SectionDivider variant="sand-to-cream" />
+              <SectionDivider variant="sand-to-cream" />
 
-          {/* 6. Testimonios & Preguntas Frecuentes */}
-          <SectionReveal yOffset={24}>
-            <Testimonials />
-          </SectionReveal>
+              {/* 6. Testimonios & Preguntas Frecuentes */}
+              <Testimonials />
 
-          <SectionDivider variant="cream-to-cream" />
+              <SectionDivider variant="cream-to-cream" />
 
-          {/* 7. Calculadora de Porciones & Newsletter */}
-          <SectionReveal yOffset={24}>
-            <Newsletter />
-          </SectionReveal>
+              {/* 7. Calculadora de Porciones & Newsletter */}
+              <Newsletter />
 
-          <SectionDivider variant="cream-to-white" />
+              <SectionDivider variant="cream-to-white" />
 
-          {/* 8. Contáctanos */}
-          <SectionReveal yOffset={24}>
-            <Contact />
-          </SectionReveal>
+              {/* 8. Contáctanos */}
+              <Contact />
 
-          <SectionDivider variant="white-to-sky" />
-        </main>
+              <SectionDivider variant="white-to-sky" />
+            </main>
 
-        {/* Footer con "Síguenos en nuestras redes" */}
-        <SectionReveal yOffset={18}>
-          <Footer />
-        </SectionReveal>
+            {/* Footer con "Síguenos en nuestras redes" */}
+            <Footer />
 
-        {/* Modals & Drawers */}
-        <CartDrawer />
-        <LoginModal />
+            {/* Modals & Drawers */}
+            <CartDrawer />
+            <LoginModal />
 
-        {/* Floating Elements */}
-        <Chatbot />
+            {/* Floating Elements */}
+            <Chatbot />
 
-        {/* Toast Notifications - Fast 1.2s Duration */}
-        <Toaster
-          position="top-right"
-          duration={1200}
-          visibleToasts={1}
-          richColors
-          closeButton
-          toastOptions={{
-            duration: 1200,
-            style: {
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-            },
-          }}
-        />
-      </div>
-    </ThemeProvider>
+            {/* Toast Notifications - Fast 1.2s Duration */}
+            <Toaster
+              position="top-right"
+              duration={1200}
+              visibleToasts={1}
+              richColors
+              closeButton
+              toastOptions={{
+                duration: 1200,
+                style: {
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                },
+              }}
+            />
+          </div>
+        </ThemeProvider>
+      </FramerMotionConfig>
+    </MotionConfig>
   );
 }
 

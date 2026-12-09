@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+} from '@/lib/motion';
 import { Heart, ArrowUp, MapPin, Phone, Mail, ExternalLink, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -140,13 +146,13 @@ export function Footer() {
         </Button>
       </motion.div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pb-16">
         {/* Highlighted Social Media Section ("Síguenos en nuestras redes") right below Contact */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           aria-labelledby="velmor-social-heading"
           className="mb-12 rounded-3xl bg-gradient-to-br from-white via-[#FAF8F5] to-[#F3E9D8]/55 border border-[#004B87]/15 p-6 sm:p-8 lg:p-10 shadow-sm"
         >
@@ -178,10 +184,10 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={platform.ariaLabel}
-                  className={`group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-[#004B87]/12 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87] focus-visible:ring-offset-2 ${platform.badgeBorder}`}
+                  className={`velmor-card-hover group relative flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-[#004B87]/12 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87] focus-visible:ring-offset-2 ${platform.badgeBorder}`}
                 >
                   <div
-                    className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-105 ${platform.iconBg}`}
+                    className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 ease-out group-hover:scale-[1.04] ${platform.iconBg}`}
                     style={{ width: '3.25rem', height: '3.25rem' }}
                   >
                     <IconComponent className="w-6 h-6" />

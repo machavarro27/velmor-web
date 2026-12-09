@@ -1,6 +1,13 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  EASE_PREMIUM,
+  MOTION_DURATION,
+  REVEAL_OFFSET_Y,
+  VIEWPORT_ONCE,
+  getStaggerDelay,
+} from '@/lib/motion';
 import {
   ShoppingCart,
   Heart,
@@ -46,14 +53,6 @@ export function Products() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [addedProducts, setAddedProducts] = useState<Set<string>>(new Set());
   const [showCompareModal, setShowCompareModal] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const headerParallaxY = useTransform(scrollYProgress, [0, 1], [22, -16]);
-  const filterParallaxY = useTransform(scrollYProgress, [0, 1], [28, -14]);
 
   // User reviews state
   const [productReviews, setProductReviews] = useState<
@@ -171,17 +170,15 @@ export function Products() {
   return (
     <section
       id="products"
-      ref={sectionRef}
       className="relative py-16 sm:py-20 lg:py-28 bg-[#FAF8F5] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          style={{ y: headerParallaxY }}
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="text-center mb-10 sm:mb-12"
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#192434] mb-4 font-serif-display">
@@ -198,11 +195,10 @@ export function Products() {
 
         {/* Filters Bar */}
         <motion.div
-          style={{ y: filterParallaxY }}
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.62, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, delay: 0.05, ease: EASE_PREMIUM }}
           className="mb-10 space-y-5 bg-white p-4 sm:p-6 rounded-2xl border border-[#004B87]/10 shadow-sm"
         >
           {/* Search Input */}
@@ -307,9 +303,10 @@ export function Products() {
         <AnimatePresence>
           {compareList.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: -20 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: EASE_PREMIUM }}
               className="mb-8 p-4 rounded-2xl bg-[#EBF4FA] border border-[#004B87]/20 flex flex-wrap items-center justify-between gap-4"
             >
               <div className="flex items-center gap-2 flex-wrap">
@@ -350,37 +347,30 @@ export function Products() {
         </AnimatePresence>
 
         {/* Products Grid (Matches Reference Card UI) */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProducts.map((product, index) => {
-              const colors = flavorColors[product.flavor] || flavorColors.fresa;
-              const isAdded = addedProducts.has(product.id);
-              const isFavorite = user?.favorites.includes(product.id);
-              const isComparing = compareList.includes(product.id);
-              const localName = getLocalizedProductName(product, i18n.language);
-              const localDesc = getLocalizedProductDesc(product, i18n.language);
-              const localSizeLabel = getLocalizedSize(product.size, i18n.language);
-              const badgeText = isEn && product.badgeEn ? product.badgeEn : product.badge;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredProducts.map((product, index) => {
+            const colors = flavorColors[product.flavor] || flavorColors.fresa;
+            const isAdded = addedProducts.has(product.id);
+            const isFavorite = user?.favorites.includes(product.id);
+            const isComparing = compareList.includes(product.id);
+            const localName = getLocalizedProductName(product, i18n.language);
+            const localDesc = getLocalizedProductDesc(product, i18n.language);
+            const localSizeLabel = getLocalizedSize(product.size, i18n.language);
+            const badgeText = isEn && product.badgeEn ? product.badgeEn : product.badge;
 
-              return (
-                <motion.div
-                  key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, amount: 0.12 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: index * 0.05,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  whileHover={{ y: -7 }}
-                  className="group relative bg-white/95 backdrop-blur-sm rounded-3xl border border-[#004B87]/12 hover:border-[#B47B2B]/45 overflow-hidden shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_24px_48px_-12px_rgba(180,123,43,0.2)] transition-[border-color,box-shadow] duration-300 flex flex-col"
-                >
+            return (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: REVEAL_OFFSET_Y }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  duration: MOTION_DURATION.reveal,
+                  delay: getStaggerDelay(index, 3, 0.035),
+                  ease: EASE_PREMIUM,
+                }}
+                className="velmor-card-hover group relative bg-white/95 backdrop-blur-sm rounded-3xl border border-[#004B87]/12 hover:border-[#B47B2B]/45 overflow-hidden shadow-[0_10px_28px_-12px_rgba(25,36,52,0.08)] hover:shadow-[0_20px_40px_-14px_rgba(180,123,43,0.18)] flex flex-col"
+              >
                   {/* Top-Left Badge (e.g. Popular, Premium, Nuevo) */}
                   {badgeText && (
                     <div className="absolute top-3 left-3 z-10">
@@ -438,7 +428,7 @@ export function Products() {
                       src={product.image}
                       alt={localName}
                       loading="lazy"
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300 ease-out"
                     />
                   </div>
 
@@ -488,9 +478,9 @@ export function Products() {
                     </div>
 
                     {/* Full-Width Artisanal Gold (#B47B2B) Add to Cart Button */}
-                    <motion.div whileTap={{ scale: 0.97 }}>
+                    <motion.div whileTap={{ scale: 0.98 }}>
                       <Button
-                        className={`w-full font-bold py-5 rounded-xl shadow-sm transition-all ${
+                        className={`w-full font-bold py-5 rounded-xl shadow-sm transition-colors duration-200 ${
                           isAdded
                             ? 'bg-[#2CA64E] hover:bg-[#248f42] text-white'
                             : 'bg-[#B47B2B] hover:bg-[#9A6620] text-white'
@@ -502,9 +492,10 @@ export function Products() {
                           {isAdded ? (
                             <motion.span
                               key="added"
-                              initial={{ opacity: 0, y: 6 }}
+                              initial={{ opacity: 0, y: 4 }}
                               animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -6 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
                               className="flex items-center gap-2"
                             >
                               <Check className="w-4 h-4" />
@@ -513,9 +504,10 @@ export function Products() {
                           ) : (
                             <motion.span
                               key="add"
-                              initial={{ opacity: 0, y: 6 }}
+                              initial={{ opacity: 0, y: 4 }}
                               animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -6 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
                               className="flex items-center gap-2"
                             >
                               <ShoppingCart className="w-4 h-4" />
@@ -529,8 +521,7 @@ export function Products() {
                 </motion.div>
               );
             })}
-          </AnimatePresence>
-        </motion.div>
+        </div>
 
         {/* Empty State */}
         {filteredProducts.length === 0 && (

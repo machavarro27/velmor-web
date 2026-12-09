@@ -6,8 +6,8 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
-  useScroll,
-} from 'framer-motion';
+} from 'motion/react';
+import { EASE_PREMIUM, MOTION_DURATION, VIEWPORT_ONCE } from '@/lib/motion';
 import {
   ArrowRight,
   Play,
@@ -161,29 +161,13 @@ export function Hero() {
   const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
   const pointerCurrentRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
 
-  // Multi-layer scroll parallax for cinematic depth (Lycka / Pressed Juicery / Graza style)
-  const { scrollYProgress } = useScroll({
-    target: heroViewportRef,
-    offset: ['start start', 'end start'],
-  });
-  const bgVideoY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const bgVideoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.14]);
-  const editorialY = useTransform(scrollYProgress, [0, 1], [0, -36]);
-  const showcaseY = useTransform(scrollYProgress, [0, 1], [0, -54]);
-
-  // 3D interactive cursor parallax & tilt for `velmor-hero.jpg` and mascot
+  // Ultra-subtle desktop-only micro-tilt for the protagonist frame (critically damped, zero dizziness)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const springX = useSpring(mouseX, { stiffness: 140, damping: 18 });
-  const springY = useSpring(mouseY, { stiffness: 140, damping: 18 });
-  const rotateX = useTransform(springY, [-0.5, 0.5], [10, -10]);
-  const rotateY = useTransform(springX, [-0.5, 0.5], [-12, 12]);
-  const videoCursorX = useTransform(springX, [-0.5, 0.5], [10, -10]);
-  const videoCursorY = useTransform(springY, [-0.5, 0.5], [6, -6]);
-
-  // Subtle mountain parallax driven by smooth spring
-  const mountainParallaxX = useTransform(springX, [-0.5, 0.5], [8, -8]);
-  const mountainMidParallaxX = useTransform(springX, [-0.5, 0.5], [14, -14]);
+  const springX = useSpring(mouseX, { stiffness: 180, damping: 28, mass: 0.8 });
+  const springY = useSpring(mouseY, { stiffness: 180, damping: 28, mass: 0.8 });
+  const rotateX = useTransform(springY, [-0.5, 0.5], [2.5, -2.5]);
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-2.5, 2.5]);
 
   // Background Video & WebGL2 Procedural Aurora Lifecycle (Offscreen Pause & Reduced Motion)
   useEffect(() => {
@@ -404,6 +388,7 @@ export function Hero() {
   }, []);
 
   const handleHeroPointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const normY = 1.0 - (e.clientY - rect.top) / Math.max(rect.height, 1);
@@ -548,15 +533,8 @@ export function Hero() {
             }}
           />
 
-          {/* Layer 2: Cinematic Looping Nordic Landscape & Yogurt Jar Video (`Yogurt_jar_in_Nordic_landscape_ab55d5e3_1080p.mp4`) */}
-          <motion.div
-            style={{
-              y: bgVideoY,
-              scale: bgVideoScale,
-              x: videoCursorX,
-            }}
-            className="absolute inset-0 w-full h-full"
-          >
+          {/* Layer 2: Cinematic Looping Nordic Landscape & Yogurt Jar Video (Grounded, Zero Dizzying Shift) */}
+          <div className="absolute inset-0 w-full h-full">
             <video
               ref={videoRef}
               src="/images/Yogurt_jar_in_Nordic_landscape_ab55d5e3_1080p.mp4"
@@ -567,11 +545,11 @@ export function Hero() {
               playsInline
               preload="auto"
               onLoadedData={() => setVideoLoaded(true)}
-              className={`w-full h-full object-cover object-center transition-opacity duration-700 ${
+              className={`w-full h-full object-cover object-center transition-opacity duration-500 ${
                 videoLoaded ? 'opacity-90' : 'opacity-75'
               }`}
             />
-          </motion.div>
+          </div>
 
           {/* Layer 3: WebGL2 Procedural Aurora Borealis & Starfield Ambient Layer (Blended Harmoniously) */}
           <canvas
@@ -598,9 +576,8 @@ export function Hero() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#050E1C]/85 via-transparent to-[#040D1A]/45" />
 
           {/* Layer 5: Discrete Nordic & Coffee Region Mountain Silhouettes with Seamless Bottom Transition */}
-          <motion.svg
-            style={{ x: mountainParallaxX, y: videoCursorY }}
-            className="absolute bottom-0 -left-4 -right-4 w-[calc(100%+2rem)] h-40 sm:h-52 lg:h-64 pointer-events-none"
+          <svg
+            className="absolute bottom-0 inset-x-0 w-full h-40 sm:h-52 lg:h-64 pointer-events-none"
             viewBox="0 0 1440 320"
             preserveAspectRatio="none"
           >
@@ -609,11 +586,10 @@ export function Hero() {
               fillOpacity="0.65"
               d="M0,196L90,162L185,188L310,118L430,174L555,108L690,168L820,124L955,178L1095,94L1230,156L1345,112L1440,148L1440,320L0,320Z"
             />
-          </motion.svg>
+          </svg>
 
-          <motion.svg
-            style={{ x: mountainMidParallaxX }}
-            className="absolute bottom-0 -left-6 -right-6 w-[calc(100%+3rem)] h-36 sm:h-48 lg:h-56 pointer-events-none"
+          <svg
+            className="absolute bottom-0 inset-x-0 w-full h-36 sm:h-48 lg:h-56 pointer-events-none"
             viewBox="0 0 1440 320"
             preserveAspectRatio="none"
           >
@@ -628,7 +604,7 @@ export function Hero() {
               fillOpacity="1"
               d="M0,286L80,279C160,272,320,258,480,262C640,267,800,288,960,288C1120,288,1280,268,1360,258L1440,248L1440,320L0,320Z"
             />
-          </motion.svg>
+          </svg>
         </div>
 
         {/* Foreground Content Container */}
@@ -636,54 +612,33 @@ export function Hero() {
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             {/* Left Column: Editorial Typography & Value Proposition */}
             <motion.div
-              style={{ y: editorialY }}
-              initial={{ opacity: 0, x: -35 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, ease: EASE_PREMIUM }}
               className="lg:col-span-7 text-center lg:text-left"
             >
               {/* Premium Pill Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#10253F]/90 backdrop-blur-md border border-[#F5B95F]/45 text-[#FDE68A] text-xs sm:text-sm font-bold mb-6 shadow-md"
-              >
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#10253F]/90 backdrop-blur-md border border-[#F5B95F]/45 text-[#FDE68A] text-xs sm:text-sm font-bold mb-6 shadow-md">
                 <Sparkles className="w-4 h-4 text-[#F5B95F]" />
                 <span>{t('hero.badge')}</span>
-              </motion.div>
+              </div>
 
               {/* Editorial Display Headline with High Contrast */}
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-                className="text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-bold tracking-tight leading-[1.06] mb-6 text-white font-serif-display text-balance drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
-              >
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-bold tracking-tight leading-[1.06] mb-6 text-white font-serif-display text-balance drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
                 <span className="block text-[#F8FAFC]">{t('hero.titleLine1')}</span>
                 <span className="block italic text-[#F5B95F] font-semibold my-1.5 drop-shadow-[0_2px_16px_rgba(180,123,43,0.45)]">
                   {t('hero.titleHighlight')}
                 </span>
                 <span className="block text-[#93C5FD]">{t('hero.titleLine2')}</span>
-              </motion.h1>
+              </h1>
 
               {/* Subtitle with WCAG AA/AAA Readability */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                className="text-base sm:text-lg lg:text-xl text-[#F1F5F9] max-w-2xl mx-auto lg:mx-0 mb-7 leading-relaxed font-normal text-pretty drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]"
-              >
+              <p className="text-base sm:text-lg lg:text-xl text-[#F1F5F9] max-w-2xl mx-auto lg:mx-0 mb-7 leading-relaxed font-normal text-pretty drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 {t('hero.subtitle')}
-              </motion.p>
+              </p>
 
               {/* Trust Badges Row */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.42 }}
-                className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 sm:gap-5 mb-8"
-              >
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 sm:gap-5 mb-8">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white bg-[#0E223B]/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-[#34D399]/40 shadow-sm">
                   <Leaf className="w-4 h-4 text-[#34D399]" />
                   <span>{t('hero.trust1')}</span>
@@ -696,55 +651,49 @@ export function Hero() {
                   <Truck className="w-4 h-4 text-[#F5B95F]" />
                   <span>{t('hero.trust3')}</span>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Primary & Secondary CTAs (Artisanal Gold #B47B2B & Story CTA) */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start"
-              >
+              <div className="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start">
                 <Button
                   size="lg"
                   onClick={() => scrollToSection('#products')}
-                  className="bg-[#B47B2B] hover:bg-[#9A6620] text-white font-bold px-8 py-6 text-base rounded-xl shadow-[0_10px_25px_-5px_rgba(180,123,43,0.55)] hover:shadow-[0_14px_30px_-5px_rgba(180,123,43,0.7)] transition-[transform,box-shadow,background-color] duration-200 ease-out active:scale-[0.97] group"
+                  className="bg-[#B47B2B] hover:bg-[#9A6620] text-white font-bold px-8 py-6 text-base rounded-xl shadow-[0_10px_25px_-5px_rgba(180,123,43,0.55)] hover:shadow-[0_14px_30px_-5px_rgba(180,123,43,0.7)] transition-[transform,box-shadow,background-color] duration-150 ease-out active:scale-[0.98] group"
                 >
                   <ShoppingBag className="w-5 h-5 mr-2" />
                   {t('hero.ctaPrimary')}
-                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-0.5 transition-transform duration-150 ease-out" />
                 </Button>
 
                 <Button
                   size="lg"
                   variant="outline"
                   onClick={() => scrollToSection('#about')}
-                  className="bg-white/95 hover:bg-white border-2 border-white/40 text-[#0F233C] font-semibold px-7 py-6 text-base rounded-xl shadow-md transition-[transform,background-color,box-shadow] duration-200 ease-out active:scale-[0.97] group"
+                  className="bg-white/95 hover:bg-white border-2 border-white/40 text-[#0F233C] font-semibold px-7 py-6 text-base rounded-xl shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-out active:scale-[0.98] group"
                 >
                   <Play className="mr-2 w-4 h-4 fill-[#004B87] text-[#004B87] translate-x-[0.5px]" />
                   {t('hero.ctaSecondary')}
                 </Button>
-              </motion.div>
+              </div>
             </motion.div>
 
-            {/* Right Column: Floating `velmor-hero.jpg` Protagonist & Interactive Mascot Stage */}
+            {/* Right Column: Grounded `velmor-hero.jpg` Protagonist & Interactive Mascot Stage */}
             <motion.div
-              style={{ y: showcaseY }}
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.44, delay: 0.08, ease: EASE_PREMIUM }}
               className="lg:col-span-5 relative flex flex-col items-center justify-center"
             >
               {/* Interactive Speech Bubble from the Viking Mascot */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${i18n.language}-${greetingIndex}`}
-                  initial={{ opacity: 0, y: 10, scale: 0.92 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.92 }}
-                  transition={{ duration: 0.26 }}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: MOTION_DURATION.micro, ease: EASE_PREMIUM }}
                   onClick={handleMascotClick}
-                  className="relative z-20 mb-3 max-w-xs sm:max-w-sm bg-white/95 backdrop-blur-md border-2 border-[#60A5FA]/45 rounded-2xl px-4 py-3 shadow-xl cursor-pointer hover:border-[#F5B95F] transition-colors"
+                  className="relative z-20 mb-3 max-w-xs sm:max-w-sm bg-white/95 backdrop-blur-md border-2 border-[#60A5FA]/45 rounded-2xl px-4 py-3 shadow-xl cursor-pointer hover:border-[#F5B95F] transition-colors duration-150"
                 >
                   <p className="text-xs sm:text-sm font-semibold text-[#192434] text-center leading-snug">
                     {greetings[greetingIndex]}
@@ -753,45 +702,36 @@ export function Hero() {
                 </motion.div>
               </AnimatePresence>
 
-              {/* 3D Interactive Floating Protagonist Stage (`velmor-hero.jpg` + Mascot Companion) */}
+              {/* Calm Interactive Protagonist Stage (`velmor-hero.jpg` + Mascot Companion) */}
               <motion.div
                 onClick={handleMascotClick}
                 style={{
                   rotateX,
                   rotateY,
-                  transformPerspective: 1100,
+                  transformPerspective: 1200,
                 }}
                 animate={
                   isMascotJumping
-                    ? { y: [0, -22, 0, -8, 0], rotate: [0, -4, 4, -2, 0], scale: [1, 1.06, 1] }
-                    : { y: [0, -10, 0] }
+                    ? { scale: [1, 0.97, 1.02, 1] }
+                    : { scale: 1 }
                 }
-                transition={
-                  isMascotJumping
-                    ? { duration: 0.65, ease: 'easeInOut' }
-                    : { duration: 4.0, repeat: Infinity, ease: 'easeInOut' }
-                }
-                whileHover={{ scale: 1.03 }}
+                transition={{ duration: 0.28, ease: EASE_PREMIUM }}
                 className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-[390px] lg:h-[390px] flex items-center justify-center cursor-pointer select-none group"
               >
                 {/* Luminous Aurora Rim Backlight Behind `velmor-hero.jpg` */}
-                <div className="absolute inset-2 rounded-3xl bg-gradient-to-tr from-[#33A6D8]/40 via-[#34D399]/35 to-[#F5B95F]/30 blur-2xl group-hover:scale-110 transition-transform duration-500" />
+                <div className="absolute inset-2 rounded-3xl bg-gradient-to-tr from-[#33A6D8]/35 via-[#34D399]/30 to-[#F5B95F]/25 blur-2xl transition-opacity duration-300 group-hover:opacity-100 opacity-85" />
 
-                {/* Pedestal Glow Shadow */}
-                <motion.div
-                  animate={{ scale: [1, 0.92, 1], opacity: [0.5, 0.3, 0.5] }}
-                  transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -bottom-2 w-56 h-8 bg-[#030914]/75 rounded-full blur-md"
-                />
+                {/* Grounded Pedestal Shadow */}
+                <div className="absolute -bottom-2 w-56 h-8 bg-[#030914]/65 rounded-full blur-md" />
 
                 {/* Main Protagonist Render (`velmor-hero.jpg` or Selected Mascot Pose) */}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentPose.id}
-                    initial={{ opacity: 0, scale: 0.93 }}
+                    initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.93 }}
-                    transition={{ duration: 0.32 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: EASE_PREMIUM }}
                     className="relative z-10 w-full h-full flex items-center justify-center"
                   >
                     <img
@@ -799,24 +739,22 @@ export function Hero() {
                       alt="Yogur Artesanal Nórdico Velmor - Imagen Oficial Hero"
                       className={
                         currentPose.isCutout
-                          ? 'w-full h-full object-contain drop-shadow-[0_22px_34px_rgba(0,0,0,0.6)]'
-                          : 'w-68 h-68 sm:w-76 sm:h-76 lg:w-[350px] lg:h-[350px] object-cover rounded-[28px] border-2 border-white/85 shadow-[0_25px_50px_rgba(0,0,0,0.65)] ring-4 ring-[#33A6D8]/25'
+                          ? 'w-full h-full object-contain drop-shadow-[0_22px_34px_rgba(0,0,0,0.6)] transition-transform duration-200 ease-out group-hover:scale-[1.02]'
+                          : 'w-68 h-68 sm:w-76 sm:h-76 lg:w-[350px] lg:h-[350px] object-cover rounded-[28px] border-2 border-white/85 shadow-[0_25px_50px_rgba(0,0,0,0.65)] ring-4 ring-[#33A6D8]/25 transition-transform duration-200 ease-out group-hover:scale-[1.015]'
                       }
                     />
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Interactive Mascot Companion Badge (Visible when `velmor-hero.jpg` is active) */}
+                {/* Interactive Mascot Companion Badge (Grounded, Crisp Hover) */}
                 {activePose !== 'cutout' && (
-                  <motion.div
-                    animate={{ y: [0, -6, 0], rotate: [0, 3, -2, 0] }}
-                    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                  <div
                     onClick={(e) => {
                       e.stopPropagation();
                       handleMascotClick();
                     }}
                     title="¡Haz clic para activar VELMOR10 (-10%)!"
-                    className="absolute -right-4 sm:-right-6 bottom-4 z-20 bg-white/95 backdrop-blur-md p-1.5 pr-3.5 rounded-2xl shadow-xl border-2 border-[#B47B2B]/50 flex items-center gap-2 hover:scale-105 transition-transform"
+                    className="absolute -right-4 sm:-right-6 bottom-4 z-20 bg-white/95 backdrop-blur-md p-1.5 pr-3.5 rounded-2xl shadow-xl border-2 border-[#B47B2B]/50 flex items-center gap-2 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-[0.97]"
                   >
                     <img
                       src="/images/mascota.png"
@@ -831,19 +769,17 @@ export function Hero() {
                         VELMOR10 · -10%
                       </p>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Featured Product Mini-Card Badge (Visible when Mascot cutout is active) */}
                 {activePose === 'cutout' && (
-                  <motion.div
-                    animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                  <div
                     onClick={(e) => {
                       e.stopPropagation();
                       scrollToSection('#products');
                     }}
-                    className="absolute -right-3 sm:-right-5 bottom-6 z-20 bg-white/95 backdrop-blur-md p-2 pr-3.5 rounded-2xl shadow-xl border border-[#B47B2B]/40 flex items-center gap-2.5 hover:scale-105 transition-transform"
+                    className="absolute -right-3 sm:-right-5 bottom-6 z-20 bg-white/95 backdrop-blur-md p-2 pr-3.5 rounded-2xl shadow-xl border border-[#B47B2B]/40 flex items-center gap-2.5 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-[0.97]"
                   >
                     <img
                       src="/images/velmor-hero.jpg"
@@ -858,15 +794,11 @@ export function Hero() {
                         200g · 500g
                       </p>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
-                {/* Floating Dosquebradas / Eje Cafetero Origin Badge */}
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -left-2 sm:-left-5 bottom-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-[#2CA64E]/35 flex items-center gap-2"
-                >
+                {/* Grounded Dosquebradas / Eje Cafetero Origin Badge */}
+                <div className="absolute -left-2 sm:-left-5 bottom-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-[#2CA64E]/35 flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-[#2CA64E]/15 flex items-center justify-center">
                     <MapPin className="w-4 h-4 text-[#2CA64E]" />
                   </div>
@@ -876,14 +808,10 @@ export function Hero() {
                     </p>
                     <p className="text-[10px] text-[#4E5E74] font-medium">Eje Cafetero</p>
                   </div>
-                </motion.div>
+                </div>
 
-                {/* Floating Protein Badge */}
-                <motion.div
-                  animate={{ y: [0, 6, 0] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                  className="absolute -right-2 sm:-right-4 top-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-[#004B87]/25 flex items-center gap-2"
-                >
+                {/* Grounded Protein Badge */}
+                <div className="absolute -right-2 sm:-right-4 top-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-[#004B87]/25 flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-[#004B87]/10 flex items-center justify-center">
                     <Award className="w-4 h-4 text-[#004B87]" />
                   </div>
@@ -893,7 +821,7 @@ export function Hero() {
                     </p>
                     <p className="text-[10px] text-[#4E5E74]">Skyr Vikingo</p>
                   </div>
-                </motion.div>
+                </div>
               </motion.div>
 
               {/* Interactive Pose Switcher Pills */}
@@ -927,10 +855,10 @@ export function Hero() {
       {/* Vibrant First-Purchase Promo Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 pb-8 relative z-20">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_PREMIUM }}
           className="bg-gradient-to-r from-[#E11D48] via-[#EF4444] to-[#F97316] rounded-2xl p-4 sm:px-8 sm:py-4 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3 text-center sm:text-left">
