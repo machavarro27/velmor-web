@@ -8,8 +8,10 @@ import { Header } from '@/sections/Header';
 import { Hero } from '@/sections/Hero';
 import { Products } from '@/sections/Products';
 import { HowToBuy } from '@/sections/HowToBuy';
+import { PackBuilder } from '@/sections/PackBuilder';
 import { Storyboard } from '@/sections/Storyboard';
 import { About } from '@/sections/About';
+import { NutritionRecipes } from '@/sections/NutritionRecipes';
 import { Testimonials } from '@/sections/Testimonials';
 import { Newsletter } from '@/sections/Newsletter';
 import { Contact } from '@/sections/Contact';
@@ -95,17 +97,27 @@ function App() {
 
             <SectionDivider variant="sand-to-cream" />
 
-            {/* 4. Galería Horizontal Artesanal · Dosquebradas */}
+            {/* 4. Armador de Pack Semanal Velmor */}
+            <PackBuilder />
+
+            <SectionDivider variant="cream-to-cream" />
+
+            {/* 5. Galería Horizontal Artesanal · Dosquebradas */}
             <Storyboard />
 
             <SectionDivider variant="cream-to-sand" />
 
-            {/* 5. Nosotros & "Ver nuestra historia" */}
+            {/* 6. Nosotros & "Ver nuestra historia" */}
             <About />
 
             <SectionDivider variant="sand-to-cream" />
 
-            {/* 6. Testimonios & Preguntas Frecuentes */}
+            {/* 7. Comparativa Nutricional & Recetas con Skyr */}
+            <NutritionRecipes />
+
+            <SectionDivider variant="cream-to-cream" />
+
+            {/* 8. Testimonios & Preguntas Frecuentes */}
             <Testimonials />
 
             <SectionDivider variant="cream-to-cream" />

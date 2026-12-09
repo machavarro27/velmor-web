@@ -30,7 +30,6 @@ export default defineConfig(({ command }) => ({
           "vendor-motion": ["motion"],
           "vendor-radix": [
             "@radix-ui/react-accordion",
-            "@radix-ui/react-checkbox",
             "@radix-ui/react-dialog",
             "@radix-ui/react-label",
             "@radix-ui/react-slot",
